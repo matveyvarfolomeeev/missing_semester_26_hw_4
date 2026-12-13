@@ -1,0 +1,33 @@
+#cloud-config
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: student
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${jsonencode(ssh_key)}
+%{ if web ~}
+write_files:
+  - path: /etc/systemd/system/hw4.service
+    content: |
+      [Unit]
+      Description=HW4 host identifier
+      After=network.target
+
+      [Service]
+      User=nobody
+      WorkingDirectory=/srv/hw4
+      ExecStart=/usr/bin/python3 -m http.server 8080
+      Restart=on-failure
+      NoNewPrivileges=yes
+      ProtectSystem=strict
+
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - mkdir -p /srv/hw4
+  - echo "Hello from $(hostname -s)" > /srv/hw4/index.html
+  - systemctl daemon-reload
+  - systemctl enable --now hw4
+%{ endif ~}

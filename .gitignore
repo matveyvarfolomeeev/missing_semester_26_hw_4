@@ -1,0 +1,9 @@
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+*.pem
+hw4
+hw4.pub
+known_hosts*
+crash*.log
